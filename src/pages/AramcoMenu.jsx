@@ -1,4 +1,4 @@
-// src/pages/AramcoMenu.jsx
+
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { collection, getDocs } from "firebase/firestore";
@@ -6,12 +6,12 @@ import { db } from "../firebase/config";
 import { useLang } from "../context/LanguageContext";
 import { tr } from "../i18n/translations";
 
-import ryal    from "../assets/images/ryal.png";
-import menuLogo  from "../assets/images/mostakanMain.png";
-import header    from "../assets/images/menuHeader2.mp4";
-import Footer    from "../components/layout/Footer";
+import ryal from "../assets/images/ryal.png";
+import menuLogo from "../assets/images/mostakanMain.png";
+import header from "../assets/images/menuHeader2.mp4";
+import Footer from "../components/layout/Footer";
 
-// قاموس مسببات الحساسية للعملاء (محدث بالكامل ليطابق لوحة التحكم)
+// قاموس مسببات الحساسية للعملاء
 const ALLERGEN_DICT = {
   dairy: { icon: "🥛", label: "Dairy" },
   nuts: { icon: "🥜", label: "Nuts" },
@@ -25,10 +25,11 @@ const ALLERGEN_DICT = {
 
 export default function AramcoMenu() {
   const { lang, setLang } = useLang();
+
   const [activeCategory, setActiveCategory] = useState(null);
-  const [fbCategories, setFbCategories]     = useState([]);
-  const [fbProducts, setFbProducts]         = useState({});
-  const [loading, setLoading]               = useState(true);
+  const [fbCategories, setFbCategories] = useState([]);
+  const [fbProducts, setFbProducts] = useState({});
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (setLang) {
@@ -41,22 +42,41 @@ export default function AramcoMenu() {
 
     const fetchData = async () => {
       setLoading(true);
+
       try {
         const catsSnap = await getDocs(collection(db, "categories"));
+
         const catsData = catsSnap.docs
           .map((d) => ({ id: d.id, ...d.data() }))
-          .filter((c) => c.branch === "aramco" || c.branch === "both" || !c.branch);
+          .filter(
+            (c) =>
+              c.branch === "aramco" ||
+              c.branch === "both" ||
+              !c.branch
+          );
+
         catsData.sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
 
         const prodsSnap = await getDocs(collection(db, "products"));
+
         const prodsData = prodsSnap.docs
           .map((d) => ({ id: d.id, ...d.data() }))
-          .filter((p) => p.branch === "aramco" || p.branch === "both" || !p.branch);
+          .filter(
+            (p) =>
+              p.branch === "aramco" ||
+              p.branch === "both" ||
+              !p.branch
+          );
 
         const grouped = {};
+
         catsData.forEach((cat) => {
           grouped[cat.name] = prodsData
-            .filter((p) => p.category === cat.name || p.categoryId === cat.id)
+            .filter(
+              (p) =>
+                p.category === cat.name ||
+                p.categoryId === cat.id
+            )
             .sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
         });
 
@@ -67,7 +87,9 @@ export default function AramcoMenu() {
       } catch (e) {
         console.error("Error fetching Firestore menu data:", e);
       } finally {
-        if (isMounted) setLoading(false);
+        if (isMounted) {
+          setLoading(false);
+        }
       }
     };
 
@@ -116,8 +138,12 @@ export default function AramcoMenu() {
           muted
           playsInline
         />
+
         <div className="absolute inset-0 bg-black/50" />
+
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 z-10 p-2">
+
+          {/* Logo */}
           <Link to="/" className="inline-block transition">
             <img
               src={menuLogo}
@@ -127,22 +153,20 @@ export default function AramcoMenu() {
             />
           </Link>
 
+          {/* Branch Name */}
           <span className="text-sm sm:text-base font-bold text-white bg-black/50 backdrop-blur-md px-4 py-1 rounded-full border border-white/20 shadow-lg">
-            {lang === "ar" ? "القائمة لفرع أرامكو" : "Aramco Branch Menu"}
+            {lang === "ar"
+              ? "القائمة لفرع أرامكو"
+              : "Aramco Branch Menu"}
           </span>
 
-          <Link
-            to="/menu"
-            className="inline-flex items-center gap-2 mt-1 text-xs font-bold text-[#4a3525] bg-[#f5e6d3] hover:bg-[#e8d5c4] px-4 py-1.5 rounded-full shadow-md border border-[#e2cfb9] transition-all duration-200 active:scale-95"
-          >
-            <span>{lang === "ar" ? "الانتقال للقائمة الرئيسية" : "Switch to Main Menu"}</span>
-          </Link>
         </div>
       </div>
 
       {/* Category Bar */}
       <div className="sticky top-0 z-40 bg-white/90 backdrop-blur border-b">
         <div className="flex gap-2 overflow-x-auto px-4 py-3 sm:gap-3 sm:px-6 lg:justify-center lg:overflow-visible no-scrollbar">
+
           <button
             onClick={() => setActiveCategory(null)}
             className={`flex-shrink-0 rounded-full px-4 py-1.5 text-sm sm:px-5 sm:py-2 sm:text-base transition ${
@@ -153,6 +177,7 @@ export default function AramcoMenu() {
           >
             {tr("menu_all", lang)}
           </button>
+
           {fbCategories.map((cat) => (
             <button
               key={cat.id}
@@ -166,13 +191,16 @@ export default function AramcoMenu() {
               {catLabel(cat)}
             </button>
           ))}
+
         </div>
       </div>
 
       {/* Content */}
       <div className="py-4 px-4 pb-28 sm:pb-10">
+
         {activeCategory === null ? (
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4">
+
             {fbCategories.map((cat) => (
               <button
                 key={cat.id}
@@ -185,15 +213,18 @@ export default function AramcoMenu() {
                   alt={catLabel(cat)}
                   className="h-28 sm:h-32 md:h-56 w-full object-cover"
                 />
+
                 <div className="p-3 text-center font-semibold text-sm sm:text-base">
                   {catLabel(cat)}
                 </div>
               </button>
             ))}
+
           </div>
         ) : (
           <>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+
               {(fbProducts[activeCategory] || []).map((item) => (
                 <div
                   key={item.id}
@@ -205,14 +236,23 @@ export default function AramcoMenu() {
                     alt={prodName(item)}
                     className="h-28 sm:h-40 md:h-56 w-full object-cover"
                   />
+
                   <div className="p-3 text-center space-y-1 flex flex-col flex-1">
-                    <h3 className="font-semibold text-sm sm:text-base">{prodName(item)}</h3>
+
+                    <h3 className="font-semibold text-sm sm:text-base">
+                      {prodName(item)}
+                    </h3>
+
                     <p className="text-[11px] sm:text-sm text-gray-500 line-clamp-2 flex-1">
                       {prodDesc(item)}
                     </p>
+
                     <div className="mt-auto space-y-1">
+
+                      {/* Price */}
                       <div className="flex justify-center items-center gap-1 font-bold text-[var(--secColor)] text-base sm:text-xl">
                         {item.price}
+
                         <img
                           src={ryal}
                           loading="lazy"
@@ -220,27 +260,50 @@ export default function AramcoMenu() {
                           className="h-3 w-3 sm:h-4 sm:w-4"
                         />
                       </div>
+
+                      {/* Calories */}
                       {item.cal && (
                         <div className="text-[10px] sm:text-xs text-gray-400">
                           {item.cal} {tr("menu_calories", lang)}
                         </div>
                       )}
 
-                      {/* البيانات الرياضية والصحية */}
-                      {(Boolean(item.walkMinutes) || Boolean(item.runMinutes) || Boolean(item.caffeine)) && (
+                      {/* Sports and Health Information */}
+                      {(Boolean(item.walkMinutes) ||
+                        Boolean(item.runMinutes) ||
+                        Boolean(item.caffeine)) && (
                         <div className="flex flex-wrap justify-center items-center gap-1.5 pt-1 mt-1 border-t border-gray-100 text-[10px] sm:text-xs text-gray-600 font-medium">
-                          {Boolean(item.walkMinutes) && <span>🚶‍♂️ {item.walkMinutes} min walk</span>}
-                          {Boolean(item.runMinutes) && <span>🏃‍♂️ {item.runMinutes} min run</span>}
-                          {Boolean(item.caffeine) && <span>☕ {item.caffeine} mg caffeine</span>}
+
+                          {Boolean(item.walkMinutes) && (
+                            <span>
+                              🚶‍♂️ {item.walkMinutes} min walk
+                            </span>
+                          )}
+
+                          {Boolean(item.runMinutes) && (
+                            <span>
+                              🏃‍♂️ {item.runMinutes} min run
+                            </span>
+                          )}
+
+                          {Boolean(item.caffeine) && (
+                            <span>
+                              ☕ {item.caffeine} mg caffeine
+                            </span>
+                          )}
+
                         </div>
                       )}
 
-                      {/* شريط عرض مسببات الحساسية بتصميم مرتب ومتناسق */}
+                      {/* Allergens */}
                       {item.allergens && item.allergens.length > 0 && (
                         <div className="flex flex-wrap justify-center items-center gap-1 pt-1 mt-1 border-t border-gray-100 text-[10px]">
+
                           {item.allergens.map((algId) => {
                             const alg = ALLERGEN_DICT[algId];
+
                             if (!alg) return null;
+
                             return (
                               <span
                                 key={algId}
@@ -248,16 +311,22 @@ export default function AramcoMenu() {
                                 title={`Contains ${alg.label}`}
                               >
                                 <span>{alg.icon}</span>
-                                <span className="font-medium text-[9px]">{alg.label}</span>
+
+                                <span className="font-medium text-[9px]">
+                                  {alg.label}
+                                </span>
                               </span>
                             );
                           })}
+
                         </div>
                       )}
+
                     </div>
                   </div>
                 </div>
               ))}
+
             </div>
 
             {(fbProducts[activeCategory] || []).length === 0 && (
@@ -265,8 +334,10 @@ export default function AramcoMenu() {
                 {tr("menu_empty", lang)}
               </div>
             )}
+
           </>
         )}
+
       </div>
 
       <Footer />
