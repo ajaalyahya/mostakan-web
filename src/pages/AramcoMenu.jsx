@@ -144,14 +144,14 @@ export default function AramcoMenu() {
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 z-10 p-2">
 
           {/* Logo */}
-          <Link to="/" className="inline-block transition">
+          
             <img
               src={menuLogo}
               alt="menu logo"
               loading="lazy"
               className="w-16 sm:w-20 md:w-24 rounded-full object-contain"
             />
-          </Link>
+          
 
           {/* Branch Name */}
           <span className="text-sm sm:text-base font-bold text-white bg-black/50 backdrop-blur-md px-4 py-1 rounded-full border border-white/20 shadow-lg">
